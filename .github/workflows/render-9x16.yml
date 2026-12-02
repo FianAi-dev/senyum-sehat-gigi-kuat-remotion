@@ -42,7 +42,7 @@ jobs:
       - name: Install npm dependencies
         run: npm install
 
-            - name: Verify and normalize audio asset to valid MP3
+      - name: Verify and normalize audio asset to valid MP3
         run: |
           if [ ! -f "public/senyum-sehat-gigi-kuat.mp3" ]; then
             echo "Error: File public/senyum-sehat-gigi-kuat.mp3 tidak ditemukan."

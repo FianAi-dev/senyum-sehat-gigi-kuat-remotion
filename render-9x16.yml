@@ -1,0 +1,65 @@
+name: Render Senyum Sehat Gigi Kuat (9:16)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  render-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install system dependencies for Remotion / Chromium
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            ffmpeg \
+            libnss3 \
+            libatk1.0-0 \
+            libatk-bridge2.0-0 \
+            libcups2 \
+            libdrm2 \
+            libxkbcommon0 \
+            libxcomposite1 \
+            libxdamage1 \
+            libxfixes3 \
+            libxrandr2 \
+            libgbm1 \
+            libasound2-dev || sudo apt-get install -y libasound2t64
+
+      - name: Install npm dependencies
+        run: npm install
+
+      - name: Verify audio asset exists
+        run: |
+          if [ ! -f "public/senyum-sehat-gigi-kuat.mp3" ]; then
+            echo "Error: File public/senyum-sehat-gigi-kuat.mp3 belum diunggah ke folder public/."
+            exit 1
+          fi
+
+      - name: Render 9:16 MP4 video
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts SenyumSehatGigiKuat out/senyum-sehat-gigi-kuat-9x16.mp4 \
+            --codec h264 \
+            --audio-codec aac \
+            --pixel-format yuv420p
+
+      - name: Upload rendered MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: senyum-sehat-gigi-kuat-9x16
+          path: out/senyum-sehat-gigi-kuat-9x16.mp4
+          retention-days: 14

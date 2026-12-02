@@ -42,12 +42,18 @@ jobs:
       - name: Install npm dependencies
         run: npm install
 
-      - name: Verify audio asset exists
+            - name: Verify and normalize audio asset to valid MP3
         run: |
           if [ ! -f "public/senyum-sehat-gigi-kuat.mp3" ]; then
-            echo "Error: File public/senyum-sehat-gigi-kuat.mp3 belum diunggah ke folder public/."
+            echo "Error: File public/senyum-sehat-gigi-kuat.mp3 tidak ditemukan."
             exit 1
           fi
+          ls -lh public/senyum-sehat-gigi-kuat.mp3
+          file public/senyum-sehat-gigi-kuat.mp3
+          ffmpeg -y -i public/senyum-sehat-gigi-kuat.mp3 -vn -ar 44100 -ac 2 -b:a 192k public/senyum-sehat-gigi-kuat-fixed.mp3
+          mv public/senyum-sehat-gigi-kuat-fixed.mp3 public/senyum-sehat-gigi-kuat.mp3
+          ffprobe -v error -show_entries format=duration,format_name -of default=noprint_wrappers=1 public/senyum-sehat-gigi-kuat.mp3
+
 
       - name: Render 9:16 MP4 video
         run: |
